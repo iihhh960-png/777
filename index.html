@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wingo Game UI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS Reset & Basics */
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            margin: 0; padding: 0;
+            background: #0d121d;
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex; justify-content: center;
+        }
+
+        .container {
+            width: 100%; max-width: 414px;
+            min-height: 100vh;
+            padding-top: 60px;
+        }
+
+        /* --- Header --- */
+        .header {
+            position: fixed; top: 0; left: 0; width: 100%;
+            height: 60px; display: flex; align-items: center;
+            padding: 0 15px; z-index: 900; background: #0d121d;
+        }
+
+        .menu-icon {
+            font-size: 22px; color: #facc15; cursor: pointer;
+            padding: 10px;
+        }
+
+        /* --- Beautiful Fade Image Slider --- */
+        .slider-container {
+            margin: 0 15px 25px;
+            height: 170px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            border: 1px solid #2d3748;
+            background: #000;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .slide.active { opacity: 1; }
+
+        /* --- Side Menu (Drawer) --- */
+        .drawer-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); display: none; z-index: 1500;
+        }
+        .drawer {
+            position: fixed; top: 0; bottom: 0; left: -80%; 
+            width: 80%; background: #1c222d; z-index: 2000; 
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 20px; overflow-y: auto;
+        }
+        .drawer.active { left: 0; }
+
+        .drawer-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .menu-btn {
+            background: #252d3a; padding: 14px; border-radius: 12px;
+            margin-bottom: 8px; display: flex; align-items: center;
+            color: #fff; font-weight: bold; text-decoration: none;
+            border-left: 4px solid #facc15;
+            font-size: 14px; cursor: pointer;
+        }
+        .menu-btn i { margin-right: 12px; color: #facc15; }
+
+        /* --- Table Styling --- */
+        .table-container {
+            width: 100%; overflow-x: auto;
+            background: #252d3a; border-radius: 10px; margin-top: 15px;
+            border: 1px solid #3d4654;
+        }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { padding: 12px 8px; text-align: center; border: 1px solid #3d4654; font-size: 13px; }
+        th { background: #facc15; color: #000; }
+        td { color: #fff; font-weight: bold; }
+
+        /* --- Grid Menu --- */
+.main-title { color: #facc15; text-align: center; font-size: 20px; font-weight: 900; margin-bottom: 20px; }
+.menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 15px 40px; }
+
+.main-card {
+    background: #1c222d; border-radius: 18px; padding: 25px 10px;
+    text-align: center; border: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer;
+    text-decoration: none; /* မျဉ်းတားတာ ဖျောက်ရန် */
+    color: #ffffff;       /* စာသားအားလုံး အဖြူရောင် ထားရန် */
+    display: flex;        /* စာသားနဲ့ icon တည့်မတ်ရန် */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.main-card:active { transform: scale(0.95); }
+.label { font-size: 13px; font-weight: 600; display: block; margin-top: 10px; color: #ffffff; }
+.gold { color: #facc15; }
+.white { color: #ffffff; }
+
+
+        /* --- Popups (Sheets) --- */
+        .sheet-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); display: none; align-items: flex-end; z-index: 3000;
+        }
+        .sheet-content {
+            background: #1c222d; width: 100%; border-radius: 25px 25px 0 0;
+            padding: 25px; animation: slideUp 0.3s ease-out; border-top: 3px solid #facc15;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .sub-btn {
+            background: #252d3a; padding: 18px; border-radius: 15px; margin-bottom: 12px;
+            display: flex; align-items: center; color: #fff; font-weight: bold; text-decoration: none;
+        }
+        .sub-btn i { margin-right: 15px; color: #facc15; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="menu-icon" onclick="toggleDrawer()"><i class="fas fa-bars"></i></div>
+    </div>
+
+    <div class="drawer-overlay" id="overlay" onclick="toggleDrawer()"></div>
+
+    <div class="drawer" id="sideDrawer">
+        <div class="drawer-header">
+            <span style="color: #facc15; font-weight: bold; font-size: 14px;">ငွေသွင်းလိုက်ဆများကြည့်ရန်</span>
+            <div onclick="toggleDrawer()" style="cursor:pointer; color:#facc15; font-size: 20px;"><i class="fas fa-times"></i></div>
+        </div>
+        
+        <div class="menu-btn" onclick="showPlan(5000)"><i class="fas fa-coins"></i> ၅၀၀၀ ငွေသွင်း</div>
+        <div class="menu-btn" onclick="showPlan(10000)"><i class="fas fa-coins"></i> ၁၀၀၀၀ ငွေသွင်း</div>
+        <div class="menu-btn" onclick="showPlan(20000)"><i class="fas fa-coins"></i> ၂၀၀၀၀ ငွေသွင်း</div>
+        <div class="menu-btn" onclick="showPlan(30000)"><i class="fas fa-coins"></i> ၃၀၀၀၀ ငွေသွင်း</div>
+        <div class="menu-btn" onclick="showPlan(40000)"><i class="fas fa-coins"></i> ၄၀၀၀၀ ငွေသွင်း</div>
+        <div class="menu-btn" onclick="showPlan(50000)"><i class="fas fa-coins"></i> ၅၀၀၀၀ ငွေသွင်း</div>
+        <div class="menu-btn" onclick="showPlan(60000)"><i class="fas fa-coins"></i> ၆၀၀၀၀ ငွေသွင်း</div>
+        <div class="menu-btn" onclick="showPlan(70000)"><i class="fas fa-coins"></i> ၇၀၀၀၀ ငွေသွင်း</div>
+        <div class="menu-btn" onclick="showPlan(80000)"><i class="fas fa-coins"></i> ၈၀၀၀၀ ငွေသွင်း</div>
+        <div class="menu-btn" onclick="showPlan(90000)"><i class="fas fa-coins"></i> ၉၀၀၀၀ ငွေသွင်း</div>
+        <div class="menu-btn" onclick="showPlan(100000)"><i class="fas fa-coins"></i> ၁၀၀၀၀၀ ငွေသွင်း</div>
+    </div>
+
+    <div class="container">
+        <div class="main-title">SEVEN BIGWIN FOR WINGO</div>
+
+        <div class="slider-container">
+            <div class="slide active">
+                <img src="https://i.postimg.cc/nhJFwnzL/1770021295688.png" alt="Image 1">
+            </div>
+            <div class="slide">
+                <img src="https://i.postimg.cc/nhJFwnzL/1770021295688.png" alt="Image 2">
+            </div>
+            <div class="slide">
+                <img src="https://i.postimg.cc/nhJFwnzL/1770021295688.png" alt="Image 3">
+            </div>
+        </div>
+
+        <div class="menu-grid">
+            <div class="main-card" onclick="openSheet('gameSheet')">
+                <i class="fas fa-play gold" style="font-size:28px;"></i>
+                <span class="label">ကစားရန်</span>
+            </div>
+            
+            <a href="https://t.me/seven_big_win/397" class="main-card">
+                <i class="fas fa-play-circle white" style="font-size:28px;"></i>
+                <span class="label">ကစားနည်း</span>
+            </a>
+            
+            <a href="https://t.me/seven_big_win/396" class="main-card">
+                <i class="fas fa-user-plus white" style="font-size:28px;"></i>
+                <span class="label">အကောင့်ဖွင့်နည်း</span>
+            </a>
+
+            <div class="main-card" onclick="openSheet('moneySheet')">
+                <i class="fas fa-wallet white" style="font-size:28px;"></i>
+                <span class="label">ငွေသွင်း / ငွေထုတ်</span>
+            </div>
+            
+            <a href="https://t.me/BIGWIN777GAME_BOT" class="main-card">
+                <i class="fas fa-headset white" style="font-size:28px;"></i>
+                <span class="label">Service</span>
+            </a>
+            
+            <a href="https://t.me/NLT1709" class="main-card">
+                <i class="fab fa-telegram-plane white" style="font-size:28px;"></i>
+                <span class="label">ဆက်သွယ်ရန်</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="sheet-overlay" id="tableSheet" onclick="closeSheet('tableSheet')">
+        <div class="sheet-content" onclick="event.stopPropagation()">
+            <h3 id="planTitle" style="text-align:center; color:#facc15; margin-bottom:10px;">၅၀၀၀ ရင်းနှီးမြှုပ်နှံမှု (၇ ဆ)</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>အဆင့်</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+                    </thead>
+                    <tbody id="planBody">
+                        </tbody>
+                </table>
+            </div>
+            <button onclick="closeSheet('tableSheet')" style="width:100%; margin-top:20px; padding:12px; background:#facc15; border:none; font-weight:bold; border-radius:10px; cursor:pointer;">ပိတ်မည်</button>
+        </div>
+    </div>
+
+    <div class="sheet-overlay" id="gameSheet" onclick="closeSheet('gameSheet')">
+        <div class="sheet-content" onclick="event.stopPropagation()">
+            <h3 style="text-align:center; color:#facc15; margin-bottom:20px;">ဂိမ်းရွေးချယ်ပါ</h3>
+            <a href="http://six-m.zenarm.shop/wingo.html" class="sub-btn"><i class="fas fa-dice"></i> Wingo 30s ကစားရန်</a>
+            <a href="http://six-m.zenarm.shop/wingo1min.html" class="sub-btn"><i class="fas fa-dice"></i> Wingo 1min ကစားရန်</a>
+            <a href="http://six-m.zenarm.shop/trxhack.html" class="sub-btn"><i class="fas fa-globe"></i> TRX Global ကစားရန်</a>
+        </div>
+    </div>
+
+    <div class="sheet-overlay" id="moneySheet" onclick="closeSheet('moneySheet')">
+        <div class="sheet-content" onclick="event.stopPropagation()">
+            <h3 style="text-align:center; color:#facc15; margin-bottom:20px;">ငွေကြေးဝန်ဆောင်မှု</h3>
+            <a href="https://t.me/seven_big_win/391?single" class="sub-btn"><i class="fas fa-arrow-circle-down"></i> ငွေသွင်းနည်း</a>
+            <a href="https://t.me/seven_big_win/395?single" class="sub-btn"><i class="fas fa-arrow-circle-up"></i> ငွေထုတ်နည်း</a>
+        </div>
+    </div>
+
+    <script>
+        // Image Slider Functionality (Fade Effect)
+        let slideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+
+        function showSlides() {
+            if(slides.length === 0) return; // Prevent error if no slides
+            slides.forEach(slide => slide.classList.remove('active'));
+            slideIndex++;
+            if (slideIndex > slides.length) { slideIndex = 1 }
+            slides[slideIndex-1].classList.add('active');
+            setTimeout(showSlides, 3500); 
+        }
+        showSlides();
+
+        // UI Functions
+        function toggleDrawer() {
+            const d = document.getElementById('sideDrawer');
+            const o = document.getElementById('overlay');
+            d.classList.toggle('active');
+            o.style.display = d.classList.contains('active') ? 'block' : 'none';
+        }
+
+        function openSheet(id) { 
+            document.getElementById(id).style.display = 'flex';
+            document.getElementById('sideDrawer').classList.remove('active');
+            if(id !== 'tableSheet') { document.getElementById('overlay').style.display = 'none'; }
+        }
+
+        function closeSheet(id) { 
+            document.getElementById(id).style.display = 'none';
+            if(id === 'tableSheet') { document.getElementById('overlay').style.display = 'none'; }
+        }
+
+        // --- New Logic for Calculating Plans Correctly ---
+        // Base plan for 5000 (Sum = 5000)
+        const basePlan = [10, 30, 80, 220, 600, 1500, 2560];
+
+        function showPlan(totalAmount) {
+            // Calculate the multiplier based on 5000
+            // e.g., if totalAmount is 10000, multiplier is 2
+            const multiplier = totalAmount / 5000;
+            
+            // Generate the new values
+            const currentPlan = basePlan.map(val => val * multiplier);
+
+            // Update the Title
+            document.getElementById('planTitle').innerText = totalAmount.toLocaleString() + ' ရင်းနှီးမြှုပ်နှံမှု (၇ ဆ)';
+
+            // Create Table Row HTML
+            let htmlContent = '<tr><td style="color:#facc15;">ပမာဏ</td>';
+            currentPlan.forEach(val => {
+                htmlContent += `<td>${val}</td>`;
+            });
+            htmlContent += '</tr>';
+
+            // Insert into table body
+            document.getElementById('planBody').innerHTML = htmlContent;
+
+            // Open the sheet
+            document.getElementById('tableSheet').style.display = 'flex';
+            document.getElementById('sideDrawer').classList.remove('active');
+        }
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"version":"2024.11.0","token":"f929e3cbf83240c99f0f6ed0b7751e58","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
